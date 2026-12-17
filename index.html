@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="16問に答えるだけ。あなたがどれくらい「狂音」っぽいかを測る診断です。" />
+<link rel="icon" href="data:," />
+<title>狂音度診断</title>
+<style>
+  :root{
+    --bg:#eef0fa; --bg2:#e2e6f7; --card:#ffffff; --ink:#1c1e33; --sub:#5b5f7d;
+    --line:#d5d9ef; --accent:#5b4bd6; --accent-ink:#ffffff; --accent2:#0e9bb5;
+    --choice:#f6f7fd; --choice-hover:#eceafd; --choice-line:#d9dcf2;
+    --shadow:0 18px 44px rgba(43,38,110,.14);
+    color-scheme:light dark;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0d0f22; --bg2:#151838; --card:#191c3a; --ink:#eceafd; --sub:#a7abcf;
+      --line:#2c3060; --accent:#8b7bff; --accent-ink:#14122e; --accent2:#3fd2e8;
+      --choice:#20244a; --choice-hover:#2a2f5e; --choice-line:#343a74;
+      --shadow:0 18px 44px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100svh; color:var(--ink);
+    font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Noto Sans JP","Yu Gothic UI","Yu Gothic",Meiryo,system-ui,sans-serif;
+    background:
+      radial-gradient(720px 420px at 85% -10%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 65%),
+      radial-gradient(640px 420px at -10% 105%, color-mix(in srgb, var(--accent2) 18%, transparent), transparent 65%),
+      linear-gradient(160deg, var(--bg), var(--bg2));
+    padding:20px 16px calc(28px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    display:flex; justify-content:center; align-items:flex-start;
+  }
+  .wrap{width:100%; max-width:680px; margin-top:min(6vh,48px)}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:24px;
+    box-shadow:var(--shadow); padding:clamp(24px,5vw,44px);
+  }
+  .wave{display:flex; align-items:flex-end; gap:5px; height:34px; margin-bottom:18px}
+  .wave i{width:6px; border-radius:3px; background:linear-gradient(180deg,var(--accent2),var(--accent)); display:block}
+  .wave i:nth-child(1){height:10px}.wave i:nth-child(2){height:22px}.wave i:nth-child(3){height:34px}
+  .wave i:nth-child(4){height:16px}.wave i:nth-child(5){height:28px}.wave i:nth-child(6){height:12px}
+  .wave i:nth-child(7){height:24px}.wave i:nth-child(8){height:8px}
+  h1{font-size:clamp(30px,7vw,44px); line-height:1.2; margin:0 0 12px; letter-spacing:.02em}
+  h1 .pct-word{color:var(--accent)}
+  .lead{color:var(--sub); line-height:1.8; margin:0 0 28px; font-size:15.5px}
+  .btn{
+    appearance:none; border:0; cursor:pointer; font:inherit; font-weight:700;
+    border-radius:999px; padding:15px 30px; min-height:52px; font-size:16px;
+    background:linear-gradient(120deg,var(--accent),var(--accent2)); color:var(--accent-ink);
+    transition:transform .15s ease, filter .15s ease;
+  }
+  .btn:hover{filter:brightness(1.07)}
+  .btn:active{transform:scale(.98)}
+  .btn.sub{background:transparent; color:var(--accent); border:2px solid var(--accent)}
+  .btn:focus-visible,.choice:focus-visible,.back:focus-visible{outline:3px solid var(--accent2); outline-offset:2px}
+
+  .progress-row{display:flex; justify-content:space-between; align-items:baseline; color:var(--sub); font-size:13.5px; font-weight:700; letter-spacing:.06em; margin-bottom:10px}
+  .bar{height:8px; border-radius:99px; background:var(--choice); border:1px solid var(--choice-line); overflow:hidden; margin-bottom:26px}
+  .bar i{display:block; height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .35s ease}
+  .q{font-size:clamp(21px,5.4vw,28px); line-height:1.45; margin:0 0 22px}
+  .choices{display:grid; grid-template-columns:1fr; gap:10px}
+  @media (min-width:600px){.choices{grid-template-columns:1fr 1fr}}
+  .choice{
+    appearance:none; font:inherit; text-align:left; cursor:pointer; color:var(--ink);
+    background:var(--choice); border:1.5px solid var(--choice-line); border-radius:16px;
+    padding:15px 17px; min-height:54px; font-size:15.5px; line-height:1.45;
+    transition:background .13s ease, border-color .13s ease, transform .13s ease;
+  }
+  .choice:hover{background:var(--choice-hover); border-color:var(--accent)}
+  .choice:active{transform:scale(.985)}
+  .choice.picked{background:linear-gradient(120deg,var(--accent),var(--accent2)); color:var(--accent-ink); border-color:transparent; font-weight:700}
+  .back{
+    appearance:none; background:none; border:0; cursor:pointer; font:inherit;
+    color:var(--sub); font-size:14px; font-weight:700; padding:12px 8px; margin-top:16px; min-height:44px;
+  }
+  .back:hover{color:var(--accent)}
+  .back[hidden]{display:none}
+
+  .result{text-align:center}
+  .result .label{color:var(--sub); font-weight:700; letter-spacing:.14em; font-size:13px; margin:0 0 6px}
+  .big-pct{font-size:clamp(72px,20vw,118px); font-weight:800; line-height:1.05; margin:0;
+    background:linear-gradient(120deg,var(--accent),var(--accent2));
+    -webkit-background-clip:text; background-clip:text; color:transparent}
+  .big-pct small{font-size:.42em; font-weight:800}
+  .gauge{height:14px; border-radius:99px; background:var(--choice); border:1px solid var(--choice-line); overflow:hidden; margin:22px 0 26px}
+  .gauge i{display:block; height:100%; width:0; border-radius:99px;
+    background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .9s cubic-bezier(.22,1,.36,1)}
+  .title-name{font-size:clamp(26px,6.5vw,36px); margin:0 0 12px}
+  .desc{color:var(--sub); line-height:1.85; font-size:15.5px; margin:0 auto 30px; max-width:30em}
+  .actions{display:flex; flex-wrap:wrap; gap:12px; justify-content:center}
+  .copied{color:var(--accent2); font-weight:700; font-size:14px; min-height:1.4em; margin:16px 0 0}
+  [hidden]{display:none !important}
+  @media (prefers-reduced-motion: reduce){
+    *{transition:none !important}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <!-- スタート -->
+  <section class="card" id="screen-start">
+    <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <h1>狂音度<span class="pct-word">診断</span></h1>
+    <p class="lead">全16問、各問8択。直感で1つ選ぶだけ。<br>あなたの答えが、どれくらい「狂音」っぽいかを測ります。</p>
+    <button class="btn" id="start-btn" type="button">診断をはじめる</button>
+  </section>
+
+  <!-- 質問 -->
+  <section class="card" id="screen-quiz" hidden>
+    <div class="progress-row"><span id="q-count">第1問 / 16</span><span id="q-left">あと16問</span></div>
+    <div class="bar" aria-hidden="true"><i id="bar-fill"></i></div>
+    <h2 class="q" id="q-text"></h2>
+    <div class="choices" id="choices"></div>
+    <button class="back" id="back-btn" type="button" hidden>← 前の質問に戻る</button>
+  </section>
+
+  <!-- 結果 -->
+  <section class="card result" id="screen-result" hidden>
+    <p class="label">あなたの狂音度は</p>
+    <p class="big-pct"><span id="pct">0</span><small>%</small></p>
+    <div class="gauge" aria-hidden="true"><i id="gauge-fill"></i></div>
+    <h2 class="title-name" id="title-name"></h2>
+    <p class="desc" id="desc"></p>
+    <div class="actions">
+      <button class="btn" id="copy-btn" type="button">結果をコピー</button>
+      <button class="btn sub" id="retry-btn" type="button">もう一度診断する</button>
+    </div>
+    <p class="copied" id="copied" role="status" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* 各問: q=質問, c=選択肢(A〜H順), rank=狂音の順位(1位→8位の文字並び) */
+var QUESTIONS = [
+  {q:"朝起きて最初にすること", c:["スマホを見る","水を飲む","もう少し寝る","顔を洗う","部屋を片付ける","朝ごはんを食べる","音楽をかける","そのままぼーっとする"], rank:"CHABFDGE"},
+  {q:"つい手に取ってしまう飲み物", c:["水","お茶","炭酸飲料","ジュース","コーヒー","牛乳","スポーツドリンク","エナジードリンク"], rank:"CADGHBEF"},
+  {q:"旅行で行きたい場所", c:["温泉","海","山","都会の繁華街","田舎の村","廃墟","離島","自宅"], rank:"HEGABCFD"},
+  {q:"冒険に出るなら持ちたい武器", c:["剣","弓","杖","斧","槍","短剣","巨大なハンマー","素手"], rank:"CAFBDEHG"},
+  {q:"休みの日の過ごし方", c:["友達と遊ぶ","家でゲーム","動画や映画を見る","散歩する","買い物に行く","本や漫画を読む","寝て過ごす","何か作る"], rank:"BAGCHDEF"},
+  {q:"つい買ってしまうもの", c:["お菓子","飲み物","ゲーム","本・漫画","服","便利グッズ","推しのグッズ","特に買わない"], rank:"BACHFDGE"},
+  {q:"作業するときの環境", c:["音楽をかける","動画を流す","無音","誰かと話しながら","カフェや外で","夜中に集中","朝に集中","場所は気にしない"], rank:"BDAFCHGE"},
+  {q:"人から頼られたいこと", c:["ゲームの攻略","もの作り・工作","勉強を教える","相談に乗る","笑わせる","計画を立てる","力仕事","特に頼られたくない"], rank:"HDEABCFG"},
+  {q:"無人島に1つだけ持っていくもの", c:["スマホ","刃物","火おこし道具","寝袋","食べ物","本","楽器","何も持っていかない"], rank:"BCEDFGAH"},
+  {q:"魔法を1つ覚えるなら", c:["炎の魔法","氷の魔法","回復魔法","転移魔法","召喚魔法","強化魔法","時間魔法","生活魔法（掃除・料理など）"], rank:"DBEGFCAH"},
+  {q:"冒険パーティでの役割", c:["前衛アタッカー","後衛アタッカー","回復役","盾役","斥候（偵察役）","指揮役","もの作り担当","付いていくだけ"], rank:"ABFGEDCH"},
+  {q:"願いを1つ叶えるなら", c:["お金","健康","能力（魔法や技能）","時間","仲間","自由","世界平和","願いは使わない"], rank:"FCDABEGH"},
+  {q:"一番好きな時間帯", c:["早朝","朝","昼","夕方","夜","深夜","明け方","時間は気にしない"], rank:"FGEDACHB"},
+  {q:"宝箱を見つけたら", c:["すぐ開ける","罠がないか調べる","仲間を呼ぶ","持ち帰ってから開ける","開けずに置いていく","中身を予想してから開ける","写真を撮る","壊して開ける"], rank:"CAGFBDEH"},
+  {q:"敵と戦うときのスタイル", c:["正面から殴り合う","弱点を突く","遠くから攻撃する","毒や状態異常で削る","仲間と連携する","罠を仕掛ける","逃げながら戦う","戦わずにやり過ごす"], rank:"GEACDBFH"},
+  {q:"相棒にするなら", c:["忠実な犬","気まぐれな猫","賢いフクロウ","小さなドラゴン","ロボット","精霊","馬","相棒はいらない"], rank:"CBFDEAGH"}
+];
+/* 順位ごとの点数(1位〜8位)・全問共通 */
+var POINTS = [10, 7, 5, 3, 2, 1, 0, -2];
+var MAX = POINTS[0] * QUESTIONS.length; /* 160 */
+
+var TIERS = [
+  {min:90, title:"狂音そのもの", desc:"ほぼ本人。深夜に家でゆるく過ごしつつ、戦うときは前に出るタイプです。"},
+  {min:70, title:"かなり狂音", desc:"かなり近い。自由と夜と家が好きで、頼られるより自分のペースを大事にします。"},
+  {min:50, title:"半分狂音", desc:"半分くらい重なっています。ゆるさと自由は共通で、細かいところは自分流です。"},
+  {min:30, title:"少し狂音", desc:"少しだけかすっています。たまに夜更かしや家好きな一面が出る程度です。"},
+  {min:0,  title:"狂音度低め", desc:"だいぶ別タイプ。朝や外出、計画を立てる側に寄っているかもしれません。"}
+];
+
+var current = 0;
+var answers = new Array(QUESTIONS.length).fill(null); /* 選んだ選択肢のindex */
+var locking = false;
+var resultPct = 0, resultTier = TIERS[TIERS.length - 1];
+
+var $ = function(id){ return document.getElementById(id); };
+
+function show(id){
+  ["screen-start","screen-quiz","screen-result"].forEach(function(s){
+    $(s).hidden = (s !== id);
+  });
+  window.scrollTo(0, 0);
+}
+
+function renderQuestion(){
+  var item = QUESTIONS[current];
+  $("q-count").textContent = "第" + (current + 1) + "問 / " + QUESTIONS.length;
+  $("q-left").textContent = "あと" + (QUESTIONS.length - current) + "問";
+  $("bar-fill").style.width = (current / QUESTIONS.length * 100) + "%";
+  $("q-text").textContent = item.q;
+  $("back-btn").hidden = (current === 0);
+
+  var box = $("choices");
+  box.innerHTML = "";
+  item.c.forEach(function(text, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "choice" + (answers[current] === i ? " picked" : "");
+    b.textContent = text;
+    b.addEventListener("click", function(){ pick(i, b); });
+    box.appendChild(b);
+  });
+}
+
+function pick(i, btn){
+  if (locking) return;
+  locking = true;
+  answers[current] = i;
+  var all = $("choices").children;
+  for (var k = 0; k < all.length; k++) all[k].classList.remove("picked");
+  btn.classList.add("picked");
+  setTimeout(function(){
+    locking = false;
+    if (current < QUESTIONS.length - 1){
+      current++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }, 260);
+}
+
+function showResult(){
+  var total = 0;
+  QUESTIONS.forEach(function(item, qi){
+    var letter = "ABCDEFGH"[answers[qi]];
+    var rankIndex = item.rank.indexOf(letter);
+    total += POINTS[rankIndex];
+  });
+  resultPct = Math.max(0, Math.round(total / MAX * 100));
+  resultTier = TIERS.filter(function(t){ return resultPct >= t.min; })[0];
+
+  $("pct").textContent = resultPct;
+  $("title-name").textContent = "『" + resultTier.title + "』";
+  $("desc").textContent = resultTier.desc;
+  $("copied").textContent = "";
+  show("screen-result");
+  /* ゲージをアニメーションさせる */
+  var fill = $("gauge-fill");
+  fill.style.width = "0%";
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){ fill.style.width = resultPct + "%"; });
+  });
+}
+
+function copyText(){
+  return "狂音度診断の結果は 狂音度" + resultPct + "%『" + resultTier.title + "』\n" + resultTier.desc + "\nhttps://kyouonn.github.io/kyouondo-shindan/";
+}
+
+$("start-btn").addEventListener("click", function(){
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  show("screen-quiz");
+  renderQuestion();
+});
+$("back-btn").addEventListener("click", function(){
+  if (locking || current === 0) return;
+  current--;
+  renderQuestion();
+});
+$("retry-btn").addEventListener("click", function(){
+  current = 0;
+  answers = new Array(QUESTIONS.length).fill(null);
+  show("screen-quiz");
+  renderQuestion();
+});
+$("copy-btn").addEventListener("click", function(){
+  var text = copyText();
+  function done(){ $("copied").textContent = "コピーしました"; }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch(e){ $("copied").textContent = text; }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else {
+    fallback();
+  }
+});
+</script>
+</body>
+</html>
